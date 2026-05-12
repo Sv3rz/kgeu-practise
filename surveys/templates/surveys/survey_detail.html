@@ -1,0 +1,131 @@
+{% extends 'surveys/base.html' %}
+{% load survey_tags %}
+
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block main_class %}survey-main{% endblock %}
+
+{% block content %}
+<div class="survey-header">
+  <a href="{% url 'surveys:index' %}" class="back-link">&larr; Все опросы</a>
+  <h1>{{ survey.title }}</h1>
+  {% if survey.description %}
+    <p class="survey-description">{{ survey.description }}</p>
+  {% endif %}
+</div>
+
+<form method="post" action="{% url 'surveys:survey_submit' survey.pk %}" id="survey-form" novalidate>
+  {% csrf_token %}
+
+  <!-- Данные респондента -->
+  <section class="respondent-section form-section">
+    <h2 class="section-title">Ваши данные</h2>
+
+    <div class="form-group {% if errors.respondent_name %}has-error{% endif %}">
+      <label for="id_name">Имя <span class="required">*</span></label>
+      <input
+        type="text"
+        id="id_name"
+        name="respondent_name"
+        value="{{ post_data.respondent_name|default:'' }}"
+        placeholder="Иван Иванов"
+        autocomplete="name"
+      >
+      {% if errors.respondent_name %}
+        <span class="error-text">{{ errors.respondent_name }}</span>
+      {% endif %}
+    </div>
+
+    <div class="form-group {% if errors.respondent_email %}has-error{% endif %}">
+      <label for="id_email">Email <span class="required">*</span></label>
+      <input
+        type="email"
+        id="id_email"
+        name="respondent_email"
+        value="{{ post_data.respondent_email|default:'' }}"
+        placeholder="ivan@example.com"
+        autocomplete="email"
+      >
+      {% if errors.respondent_email %}
+        <span class="error-text">{{ errors.respondent_email }}</span>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Вопросы -->
+  <section class="questions-section">
+    <h2 class="section-title">Вопросы</h2>
+
+    {% for question in survey.questions.all %}
+    {% with q_id=question.pk|stringformat:'s' %}
+    {% with q_error=question_errors|get_item:question.pk %}
+    {% with q_preserved=preserved|get_item:question.pk %}
+
+    <div class="question-block {% if q_error %}has-error{% endif %}"
+         data-type="{{ question.question_type }}"
+         data-required="{{ question.is_required|lower }}">
+
+      <p class="question-text">
+        <span class="question-num">{{ forloop.counter }}.</span>
+        {{ question.text }}
+        {% if question.is_required %}<span class="required">*</span>{% endif %}
+      </p>
+
+      {% if question.question_type == 'radio' %}
+        <div class="choices-list">
+          {% for choice in question.choices.all %}
+          <label class="choice-label">
+            <input
+              type="radio"
+              name="question_{{ question.pk }}"
+              value="{{ choice.pk }}"
+              {% if q_preserved == choice.pk|stringformat:'s' %}checked{% endif %}
+            >
+            <span>{{ choice.text }}</span>
+          </label>
+          {% empty %}
+            <p class="no-choices">Варианты ответа не заданы.</p>
+          {% endfor %}
+        </div>
+
+      {% elif question.question_type == 'checkbox' %}
+        <div class="choices-list">
+          {% for choice in question.choices.all %}
+          <label class="choice-label">
+            <input
+              type="checkbox"
+              name="question_{{ question.pk }}"
+              value="{{ choice.pk }}"
+              {% if choice.pk|in_list:q_preserved %}checked{% endif %}
+            >
+            <span>{{ choice.text }}</span>
+          </label>
+          {% empty %}
+            <p class="no-choices">Варианты ответа не заданы.</p>
+          {% endfor %}
+        </div>
+
+      {% elif question.question_type == 'text' %}
+        <textarea
+          name="question_{{ question.pk }}"
+          rows="3"
+          placeholder="Введите ваш ответ..."
+        >{{ q_preserved|default:'' }}</textarea>
+      {% endif %}
+
+      {% if q_error %}
+        <span class="error-text">{{ q_error }}</span>
+      {% endif %}
+    </div>
+
+    {% endwith %}{% endwith %}{% endwith %}
+    {% empty %}
+      <p class="empty-questions">В этом опросе нет вопросов.</p>
+    {% endfor %}
+  </section>
+
+  <div class="form-submit">
+    <button type="submit" class="btn btn-primary btn-large">Отправить ответы</button>
+  </div>
+</form>
+{% endblock %}

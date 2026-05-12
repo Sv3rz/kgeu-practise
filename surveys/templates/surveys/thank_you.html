@@ -1,0 +1,19 @@
+{% extends 'surveys/base.html' %}
+
+{% block title %}Спасибо за ответы!{% endblock %}
+
+{% block content %}
+<div class="thank-you-page">
+  <div class="thank-you-icon">✓</div>
+  <h1>Спасибо, {{ response.respondent_name }}!</h1>
+  <p class="thank-you-message">
+    Ваши ответы на опрос <strong>«{{ response.survey.title }}»</strong> успешно сохранены.
+  </p>
+  <p class="thank-you-time">
+    Отправлено: {{ response.submitted_at|date:"d.m.Y в H:i" }}
+  </p>
+  <a href="{% url 'surveys:index' %}" class="btn btn-primary">
+    Вернуться к списку опросов
+  </a>
+</div>
+{% endblock %}

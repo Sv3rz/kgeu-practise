@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Опросы{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'surveys/css/style.css' %}">
+  <script>
+    (function(){
+      var t = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <span class="logo">Опросы</span>
+      <div class="header-actions">
+        <a href="/admin/" class="btn btn-login">Войти</a>
+        <button type="button" class="theme-toggle" id="themeToggle" title="Сменить тему">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="{% block main_class %}container{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; Created by Dyundik Dmitriy</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'surveys/js/survey.js' %}"></script>
+</body>
+</html>

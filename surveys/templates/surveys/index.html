@@ -1,0 +1,34 @@
+{% extends 'surveys/base.html' %}
+
+{% block title %}Доступные опросы{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <h1>Доступные опросы</h1>
+  <p>Выберите опрос и поделитесь своим мнением</p>
+</div>
+
+{% if surveys %}
+  <div class="card-grid">
+    {% for survey in surveys %}
+    <div class="card">
+      <h2 class="card-title">{{ survey.title }}</h2>
+      {% if survey.description %}
+        <p class="card-description">{{ survey.description|truncatechars:150 }}</p>
+      {% endif %}
+      <div class="card-footer">
+        <a href="{% url 'surveys:survey_detail' survey.pk %}" class="btn btn-primary">
+          Пройти опрос
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h2>Опросов пока нет</h2>
+    <p>Активные опросы появятся здесь после их публикации.</p>
+  </div>
+{% endif %}
+{% endblock %}

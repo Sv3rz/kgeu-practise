@@ -1,0 +1,227 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход в профиль</title>
+  <link rel="stylesheet" href="{% static 'surveys/css/style.css' %}">
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-bg);
+    }
+
+    .login-topbar {
+      background: var(--color-white);
+      border-bottom: 1px solid var(--color-border);
+      padding: .875rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .login-topbar .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: -.02em;
+    }
+
+    .theme-toggle {
+      background: transparent;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius);
+      width: 2.25rem;
+      height: 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: border-color var(--transition), background var(--transition);
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+    .theme-toggle:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+
+    .login-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.25rem;
+    }
+
+    .login-card {
+      background: var(--color-white);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .login-card h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      color: var(--color-text);
+      margin-bottom: .375rem;
+    }
+
+    .login-card .login-subtitle {
+      color: var(--color-text-muted);
+      font-size: .9375rem;
+      margin-bottom: 2rem;
+    }
+
+    .login-card .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .login-card .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: .9375rem;
+      margin-bottom: .375rem;
+      color: var(--color-text);
+    }
+
+    .login-card .form-group input {
+      width: 100%;
+      padding: .625rem .875rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      background: var(--color-bg);
+      color: var(--color-text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .login-card .form-group input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+    }
+
+    .login-error {
+      background: var(--color-error-bg);
+      border: 1px solid var(--color-error);
+      border-radius: var(--radius);
+      padding: .75rem 1rem;
+      color: var(--color-error);
+      font-size: .9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .login-submit {
+      margin-top: 1.75rem;
+    }
+
+    .login-submit .btn {
+      width: 100%;
+      padding: .7rem 1.25rem;
+      font-size: 1rem;
+    }
+
+    /* Dark theme */
+    [data-theme="dark"] {
+      --color-bg:           #111827;
+      --color-white:        #1f2937;
+      --color-text:         #f9fafb;
+      --color-text-muted:   #9ca3af;
+      --color-border:       #374151;
+      --color-primary-light:#312e81;
+    }
+  </style>
+</head>
+<body class="login-page">
+
+  <header class="login-topbar">
+    <span class="logo">Опросы</span>
+    <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </header>
+
+  <div class="login-body">
+    <div class="login-card">
+      <h1>Вход в профиль</h1>
+      <p class="login-subtitle">Введите данные для входа в систему</p>
+
+      {% if form.errors %}
+        <div class="login-error">
+          Неверный логин или пароль. Попробуйте ещё раз.
+        </div>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <div class="login-error">
+          Вы вошли как {{ username }}, но не имеете доступа к этой странице.
+        </div>
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label for="id_username">Имя пользователя</label>
+          <input
+            type="text"
+            id="id_username"
+            name="username"
+            value="{{ form.username.value|default:'' }}"
+            autocomplete="username"
+            autofocus
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="id_password">Пароль</label>
+          <input
+            type="password"
+            id="id_password"
+            name="password"
+            autocomplete="current-password"
+          >
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="login-submit">
+          <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const html = document.documentElement;
+
+    const saved = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', saved);
+    icon.textContent = saved === 'dark' ? '☀️' : '🌙';
+
+    toggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      icon.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+  </script>
+</body>
+</html>
